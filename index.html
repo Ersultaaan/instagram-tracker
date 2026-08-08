@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InstaTracker — Отслеживание подписчиков Instagram</title>
+  <meta name="description" content="Отслеживайте изменения в подписчиках и подписках Instagram. Загрузите экспорт данных и анализируйте тренды.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header__logo">
+        <div class="header__icon">📊</div>
+        <h1 class="header__title">InstaTracker</h1>
+      </div>
+      <p class="header__subtitle">Отслеживайте изменения подписчиков и подписок через экспорт данных Instagram</p>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs" id="navTabs">
+      <button class="nav-tab active" data-tab="upload" id="tab-upload">
+        <span class="nav-tab__icon">📁</span>Загрузка
+      </button>
+      <button class="nav-tab" data-tab="dashboard" id="tab-dashboard">
+        <span class="nav-tab__icon">📊</span>Дашборд
+      </button>
+      <button class="nav-tab" data-tab="changes" id="tab-changes">
+        <span class="nav-tab__icon">🔄</span>Изменения
+      </button>
+      <button class="nav-tab" data-tab="nonmutual" id="tab-nonmutual">
+        <span class="nav-tab__icon">👥</span>Не mutual
+      </button>
+      <button class="nav-tab" data-tab="trends" id="tab-trends">
+        <span class="nav-tab__icon">📈</span>Тренды
+      </button>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+      <!-- ===== Upload Tab ===== -->
+      <section class="tab-content active upload-section" id="content-upload">
+        <div class="upload-zone glass-card" id="dropZone">
+          <div class="upload-zone__icon">📂</div>
+          <h2 class="upload-zone__title">Загрузите данные Instagram</h2>
+          <p class="upload-zone__desc">Перетащите файл сюда или нажмите кнопку</p>
+          <div class="upload-zone__formats">
+            <span class="format-badge">ZIP</span>
+            <span class="format-badge">JSON</span>
+          </div>
+          <input type="file" id="fileInput" accept=".zip,.json" multiple hidden>
+          <button class="btn-primary" id="btnSelectFiles">
+            <span>📎</span> Выбрать файлы
+          </button>
+        </div>
+
+        <div class="upload-progress" id="uploadProgress">
+          <div class="progress-bar">
+            <div class="progress-bar__fill" id="progressFill"></div>
+          </div>
+          <p class="progress-text" id="progressText">Обработка файлов...</p>
+        </div>
+
+        <div class="instructions glass-card" style="margin-top: 24px;">
+          <h3 class="instructions__title">📖 Как скачать данные из Instagram</h3>
+          <ol class="instructions__steps">
+            <li class="instructions__step">Откройте Instagram → Настройки и конфиденциальность</li>
+            <li class="instructions__step">Центр аккаунтов → Ваша информация и разрешения → Скачать вашу информацию</li>
+            <li class="instructions__step">Выберите «Часть вашей информации» → отметьте только «Подписчики и подписки»</li>
+            <li class="instructions__step">Формат: JSON, Диапазон дат: За всё время → Создать файл</li>
+            <li class="instructions__step">Скачайте полученный ZIP-архив и загрузите его сюда</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ===== Dashboard Tab ===== -->
+      <section class="tab-content dashboard-section" id="content-dashboard">
+        <div id="dashboardEmpty" class="empty-state">
+          <div class="empty-state__icon">📊</div>
+          <h3 class="empty-state__title">Нет данных</h3>
+          <p class="empty-state__desc">Загрузите экспорт данных Instagram, чтобы увидеть статистику</p>
+        </div>
+
+        <div id="dashboardContent" style="display: none;">
+          <div class="snapshot-info" id="snapshotInfo">
+            <div class="snapshot-info__dot"></div>
+            <span>Данные загружены</span>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card stat-card--followers stagger-1" style="animation: fadeInUp 0.4s ease-out both;">
+              <div class="stat-card__header">
+                <span class="stat-card__label">Подписчики</span>
+                <div class="stat-card__icon">👥</div>
+              </div>
+              <div class="stat-card__value" id="statFollowers">0</div>
+              <div class="stat-card__change" id="statFollowersChange"></div>
+            </div>
+
+            <div class="stat-card stat-card--following stagger-2" style="animation: fadeInUp 0.4s ease-out both;">
+              <div class="stat-card__header">
+                <span class="stat-card__label">Подписки</span>
+                <div class="stat-card__icon">➡️</div>
+              </div>
+              <div class="stat-card__value" id="statFollowing">0</div>
+              <div class="stat-card__change" id="statFollowingChange"></div>
+            </div>
+
+            <div class="stat-card stat-card--gained stagger-3" style="animation: fadeInUp 0.4s ease-out both;">
+              <div class="stat-card__header">
+                <span class="stat-card__label">Новые подписчики</span>
+                <div class="stat-card__icon">📈</div>
+              </div>
+              <div class="stat-card__value" id="statGained">0</div>
+              <div class="stat-card__change" id="statGainedChange">с прошлого снапшота</div>
+            </div>
+
+            <div class="stat-card stat-card--lost stagger-4" style="animation: fadeInUp 0.4s ease-out both;">
+              <div class="stat-card__header">
+                <span class="stat-card__label">Отписавшиеся</span>
+                <div class="stat-card__icon">📉</div>
+              </div>
+              <div class="stat-card__value" id="statLost">0</div>
+              <div class="stat-card__change" id="statLostChange">с прошлого снапшота</div>
+            </div>
+          </div>
+
+          <!-- Snapshot History -->
+          <div class="history-section">
+            <h3 class="section-title">🕐 История снапшотов</h3>
+            <div class="history-list" id="historyList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Changes Tab ===== -->
+      <section class="tab-content changes-section" id="content-changes">
+        <div id="changesEmpty" class="empty-state">
+          <div class="empty-state__icon">🔄</div>
+          <h3 class="empty-state__title">Нужно минимум 2 снапшота</h3>
+          <p class="empty-state__desc">Загрузите данные несколько раз, чтобы увидеть изменения между ними</p>
+        </div>
+
+        <div id="changesContent" style="display: none;">
+          <div class="snapshot-selector">
+            <span class="snapshot-selector__label">Сравнить:</span>
+            <select class="snapshot-select" id="compareFrom">
+              <option>Предыдущий снапшот</option>
+            </select>
+            <span style="color: var(--text-muted);">→</span>
+            <select class="snapshot-select" id="compareTo">
+              <option>Последний снапшот</option>
+            </select>
+          </div>
+
+          <div class="changes-grid">
+            <!-- New Followers -->
+            <div class="change-panel change-panel--positive" id="panelNewFollowers">
+              <div class="change-panel__header">
+                <span class="change-panel__title">📈 Новые подписчики</span>
+                <span class="change-panel__count" id="countNewFollowers">0</span>
+              </div>
+              <div class="change-panel__search">
+                <input type="text" class="search-input" placeholder="Поиск..." data-list="listNewFollowers">
+              </div>
+              <ul class="change-panel__list" id="listNewFollowers"></ul>
+            </div>
+
+            <!-- Lost Followers -->
+            <div class="change-panel change-panel--negative" id="panelLostFollowers">
+              <div class="change-panel__header">
+                <span class="change-panel__title">📉 Отписавшиеся</span>
+                <span class="change-panel__count" id="countLostFollowers">0</span>
+              </div>
+              <div class="change-panel__search">
+                <input type="text" class="search-input" placeholder="Поиск..." data-list="listLostFollowers">
+              </div>
+              <ul class="change-panel__list" id="listLostFollowers"></ul>
+            </div>
+
+            <!-- New Following -->
+            <div class="change-panel change-panel--info" id="panelNewFollowing">
+              <div class="change-panel__header">
+                <span class="change-panel__title">➕ Новые подписки</span>
+                <span class="change-panel__count" id="countNewFollowing">0</span>
+              </div>
+              <div class="change-panel__search">
+                <input type="text" class="search-input" placeholder="Поиск..." data-list="listNewFollowing">
+              </div>
+              <ul class="change-panel__list" id="listNewFollowing"></ul>
+            </div>
+
+            <!-- Unfollowed -->
+            <div class="change-panel change-panel--warning" id="panelUnfollowed">
+              <div class="change-panel__header">
+                <span class="change-panel__title">➖ Отписки</span>
+                <span class="change-panel__count" id="countUnfollowed">0</span>
+              </div>
+              <div class="change-panel__search">
+                <input type="text" class="search-input" placeholder="Поиск..." data-list="listUnfollowed">
+              </div>
+              <ul class="change-panel__list" id="listUnfollowed"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Non-Mutual Tab ===== -->
+      <section class="tab-content" id="content-nonmutual">
+        <div id="nonmutualEmpty" class="empty-state">
+          <div class="empty-state__icon">👥</div>
+          <h3 class="empty-state__title">Нет данных</h3>
+          <p class="empty-state__desc">Загрузите экспорт данных Instagram, чтобы увидеть анализ</p>
+        </div>
+
+        <div id="nonmutualContent" style="display: none;">
+          <div class="changes-grid">
+            <!-- Not Following Back (fans) -->
+            <div class="change-panel change-panel--positive" id="panelFans">
+              <div class="change-panel__header">
+                <span class="change-panel__title">🤩 Фанаты</span>
+                <span class="change-panel__count" id="countFans">0</span>
+              </div>
+              <div class="change-panel__search">
+                <input type="text" class="search-input" placeholder="Поиск..." data-list="listFans">
+              </div>
+              <ul class="change-panel__list" id="listFans"></ul>
+            </div>
+
+            <!-- You Don't Follow Back -->
+            <div class="change-panel change-panel--warning" id="panelNotFollowingBack">
+              <div class="change-panel__header">
+                <span class="change-panel__title">🫣 Не подписаны на вас</span>
+                <span class="change-panel__count" id="countNotFollowingBack">0</span>
+              </div>
+              <div class="change-panel__search">
+                <input type="text" class="search-input" placeholder="Поиск..." data-list="listNotFollowingBack">
+              </div>
+              <ul class="change-panel__list" id="listNotFollowingBack"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Trends Tab ===== -->
+      <section class="tab-content trends-section" id="content-trends">
+        <div id="trendsEmpty" class="empty-state">
+          <div class="empty-state__icon">📈</div>
+          <h3 class="empty-state__title">Недостаточно данных для графиков</h3>
+          <p class="empty-state__desc">Загрузите данные минимум 2 раза, чтобы увидеть тренды</p>
+        </div>
+
+        <div id="trendsContent" style="display: none;">
+          <div class="chart-card">
+            <h3 class="chart-card__title">👥 Подписчики</h3>
+            <div class="chart-container">
+              <canvas id="followersChart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3 class="chart-card__title">➡️ Подписки</h3>
+            <div class="chart-container">
+              <canvas id="followingChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
